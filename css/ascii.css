@@ -1,0 +1,911 @@
+/* ==========================================================================
+   ascii.css : the whole look of the site, in one file.
+
+   HOW TO READ THIS FILE
+   It is built in layers. Each layer only uses ideas from the layers above it,
+   so you can read top to bottom and never meet something unexplained.
+
+     1. variables    names for our colors and sizes
+     2. basics       black page, white text
+     3. text         headings, paragraphs, lists
+     4. links        what a link looks like and what hovering does
+     5. layout       a centered column that works on phones and monitors
+     6. ascii parts  lines and boxes drawn out of characters
+     7. corners      small labels pinned to the corners of the screen
+     8. home page    the big words
+     9. photos       a picture inside an ascii frame
+    10. small screens   tweaks for narrow phones
+    11. resume      entries with a date on the right
+    12. writing     essays that fold open and closed
+
+   CSS in one paragraph: a rule looks like   selector { property: value; }
+   The selector says WHICH things (p = every paragraph, .box = everything
+   with class="box"). Each property: value line changes one thing about them.
+   ========================================================================== */
+
+
+/* ==========================================================================
+   1. VARIABLES
+   A variable is a name for a value. We write it once here, and use it
+   everywhere as var(--name). To change the red of the whole site, change it
+   in ONE place below.
+   ========================================================================== */
+
+:root {
+  /* the three basic colors */
+  --bg: #000000;          /* background: black */
+  --fg: #ffffff;          /* foreground (text): white */
+  --dim: #9a9a9a;         /* quieter text, for dates and small notes */
+
+  /* the accent colors, carried over from the first version of the site */
+  --red: #B53324;
+  --green: #30ff03;
+  --flame: #E95730;       /* the orange the corner labels used */
+  --yellow: #E5902C;
+  --blue: #143B77;
+
+  /* the accent THIS page is using. a page can change it, see section 4 */
+  --accent: var(--fg);
+
+  /* fonts */
+  --font-body: "agave", monospace;
+  --font-display: "NBI", sans-serif;
+
+  /* sizes. 1ch means "the width of one character", which is a great unit
+     for ascii: a box that is 2ch wide is exactly two letters wide. */
+  --text-size: 1.1rem;
+  --line-height: 1.5;
+  --row: calc(var(--text-size) * var(--line-height));   /* the height of one text row */
+  --column: 90ch;         /* the widest the main column is allowed to get */
+}
+
+
+/* ==========================================================================
+   2. BASICS
+   ========================================================================== */
+
+/* "*" means everything. border-box makes widths include padding, which
+   makes sizes behave the way you expect. */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-body);
+  font-size: var(--text-size);
+  line-height: var(--line-height);
+  min-height: 100vh;               /* vh = 1% of the screen height */
+}
+
+/* pictures never get wider than the space they are in */
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+
+/* ==========================================================================
+   3. TEXT
+   ========================================================================== */
+
+/* TITLES AND BUTTONS use the display font, in ALL CAPS.
+   everything else (paragraphs, essays, descriptions) stays in agave. */
+h1, h2, h3, summary, .tag, .heading, .box-title, .big-link {
+  font-family: var(--font-display);
+  text-transform: uppercase;
+}
+
+/* the ascii line characters (┌ ─ [ ]) must stay in agave so they line up,
+   so every piece of generated line text goes back to the body font */
+.tag::before, .tag::after,
+.heading::before, .heading::after,
+.box-title::before, .box-title::after,
+.box::before, .box::after {
+  font-family: var(--font-body);
+}
+
+/* lines mixing two fonts: line the baselines up and give every row the same
+   fixed height, or the corner characters sit a few pixels off */
+.heading, .box-title {
+  align-items: baseline;
+  line-height: var(--row);
+}
+
+h1, h2, h3 {
+  font-size: inherit;              /* ascii style: headings are not huge */
+  font-weight: normal;             /* NBI has only one weight */
+  margin: 1.5em 0 0.5em;
+}
+
+h1 {
+  font-size: 2rem;
+  color: var(--accent);
+}
+
+p {
+  margin: 0 0 1em;
+}
+
+ul {
+  margin: 0 0 1em;
+  padding-left: 2ch;
+  list-style: "- ";                /* a dash instead of a round bullet */
+}
+
+hr {
+  border: 0;
+  margin: 1.5em 0;
+}
+
+/* small quiet text: dates, sizes, captions */
+.dim {
+  color: var(--dim);
+}
+
+/* code and preformatted text keep their spacing exactly as typed */
+pre, code {
+  font-family: inherit;
+}
+
+pre {
+  white-space: pre-wrap;
+  overflow-x: auto;
+}
+
+
+/* ==========================================================================
+   4. LINKS
+   ========================================================================== */
+
+a {
+  color: inherit;                  /* links are the same color as the text... */
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+/* ...until you hover: then they fill in with the accent color */
+a:hover,
+a:focus-visible {
+  background: var(--accent);
+  color: var(--bg);
+  text-decoration: none;
+}
+
+/* .tag turns a link into [ a bracketed link ] */
+.tag {
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.tag::before { content: "[ "; }
+.tag::after  { content: " ]"; }
+
+/* page themes. put class="red" (etc) on <body> and every accent on that page
+   changes color. the layout does this for us, see _layouts/default.html */
+.red    { --accent: var(--red); }
+.yellow { --accent: var(--yellow); }
+.orange { --accent: var(--flame); }
+.blue   { --accent: var(--blue); }
+.green  { --accent: var(--green); }
+
+
+/* ==========================================================================
+   5. LAYOUT
+   One column, centered. "min(100% - 2ch, 90ch)" reads: be 90 characters wide,
+   but on a screen too small for that, shrink to fit (leaving 1ch each side).
+   That single line is most of what makes the site responsive.
+   ========================================================================== */
+
+.page {
+  width: min(100% - 2ch, var(--column));
+  margin: 0 auto;
+  padding: 3em 0 4em;
+}
+
+/* a row: children side by side, wrapping onto a new line when out of room */
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 2ch;
+}
+
+/* the bar along the top of every inner page */
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 2ch;
+  margin-bottom: 2em;
+}
+
+
+/* ==========================================================================
+   6. ASCII PARTS
+   Lines and boxes made of real characters (─ │ ┌ ┐ └ ┘), not images.
+
+   The trick for a line that is always the right length: write a string that
+   is far too long, then hide whatever does not fit (overflow: hidden).
+   The line "stretches" to any screen size.
+   ========================================================================== */
+
+/* ---- a heading with a line after it:   ── title ─────────  ---- */
+.heading {
+  display: flex;
+  white-space: nowrap;
+  margin: 2em 0 0.5em;
+  color: var(--accent);
+}
+
+.heading::before { content: "── "; }
+
+.heading::after {
+  content: " ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────";
+  flex: 1;                         /* take all the space that is left */
+  overflow: hidden;
+}
+
+/* ---- a box:
+
+         ┌─ title ──────────┐
+         │                  │
+         │  stuff inside    │
+         │                  │
+         └──────────────────┘
+
+   A box is four pieces:
+     top line     : the .box-title element (it draws ┌ and ┐)
+     bottom line  : .box::before and .box::after (draw └ and ┘)
+     the sides    : two thin lines painted on the background
+   The right-hand corners use "direction: rtl" (right-to-left), which makes
+   the line fill in from the RIGHT, so the corner stays put while the
+   dashes get cut off on the left. ---- */
+
+.box {
+  position: relative;
+  padding: 0 0 1.5em;
+  margin: 1.5em 0;
+  color: var(--fg);
+
+  /* the two side lines. each is a 1px-wide strip painted in the middle of
+     the first and last character cell, and trimmed so that it starts and
+     stops at the middle of the top and bottom lines. */
+  background:
+    linear-gradient(var(--accent), var(--accent)) 0.5ch 0.75em / 1px calc(100% - 1.5em) no-repeat,
+    linear-gradient(var(--accent), var(--accent)) calc(100% - 0.5ch) 0.75em / 1px calc(100% - 1.5em) no-repeat;
+}
+
+.box > :not(.box-title) {
+  padding-inline: 2ch;             /* indent everything inside, except the top line */
+}
+
+.box-title {
+  display: flex;
+  margin: 0 0 1em;
+  color: var(--accent);
+}
+
+/* long titles may wrap onto a second line on small screens */
+.box-title { white-space: normal; }
+
+.box-title::before { content: "┌─ "; }
+
+.box-title::after {
+  content: "┐────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────";
+  flex: 1;
+  overflow: hidden;
+  direction: rtl;                  /* fill from the right, see note above */
+  text-align: right;
+  margin-left: 1ch;
+}
+
+.box::before {
+  content: "└";
+  position: absolute;              /* placed exactly, ignoring the normal flow */
+  left: 0;
+  bottom: 0;
+  color: var(--accent);
+}
+
+.box::after {
+  content: "┘────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────";
+  position: absolute;
+  left: 1ch;
+  right: 0;
+  bottom: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  direction: rtl;
+  color: var(--accent);
+}
+
+/* a box that is also a link (used for the lists of posts) */
+a.box {
+  display: block;
+  text-decoration: none;
+}
+
+a.box:hover {
+  background:
+    linear-gradient(var(--accent), var(--accent)) 0.5ch 0.75em / 1px calc(100% - 1.5em) no-repeat,
+    linear-gradient(var(--accent), var(--accent)) calc(100% - 0.5ch) 0.75em / 1px calc(100% - 1.5em) no-repeat;
+  color: var(--fg);
+}
+
+a.box:hover .box-title {
+  background: var(--accent);
+  color: var(--bg);
+}
+
+
+/* ==========================================================================
+   7. CORNERS
+   Small labels fixed to the four corners of the screen. "fixed" means they
+   stay put while the page scrolls.
+   ========================================================================== */
+
+.corner {
+  position: fixed;
+  padding: 0.25em 1ch;
+  font-size: 0.9rem;
+  pointer-events: none;            /* clicks pass straight through them */
+  z-index: 10;
+}
+
+.corner.tl { top: 0;    left: 0;  color: var(--accent); font-weight: bold; }
+.corner.tr { top: 0;    right: 0; }
+.corner.bl { bottom: 0; left: 0;  }
+.corner.br { bottom: 0; right: 0; }
+
+
+/* ==========================================================================
+   8. HOME PAGE
+   Four big words in the middle of the screen. Hover one and the word SHRINKS
+   into the title of a box, while the box draws itself and a description
+   opens underneath.
+
+   There is no second copy of the word: it is one link, sitting in the title
+   line of a box whose lines are switched off. "Hover" does not move or swap
+   anything, it just changes numbers (font size, widths, opacity) and
+   `transition` makes the browser glide between the old and new numbers.
+
+   NO JITTER: every row has a fixed height, and the box grows INSIDE that
+   height. Because nothing ever changes the size of the row, the page never
+   shifts under your mouse, so moving the pointer between rows is stable.
+   ========================================================================== */
+
+.home {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+}
+
+/* one row: a fixed-size slot for the word and (when hovered) its box */
+.menu-item {
+  --speed: 0.45s;
+  --big: clamp(3.5rem, 15vw, 8rem);   /* size of the big word */
+  width: min(40ch, 100%);
+  /* tall enough for the big word, and for the open box. fixed, never changes */
+  height: max(calc(1.05 * var(--big)), 8.5rem);
+  display: flex;
+  align-items: center;             /* the box sits in the middle of the row */
+}
+
+/* the box: starts as plain empty space around the word */
+.menu-box {
+  width: 100%;
+  margin: 0;
+  padding-bottom: 0;               /* grows to the normal 1.5em when open */
+  background-size: 1px 0, 1px 0;   /* the two side lines, squeezed to nothing */
+  transition: padding-bottom var(--speed), background-size var(--speed);
+}
+
+/* the corner pieces and bottom line are invisible until open */
+.menu-box::before,
+.menu-box::after {
+  opacity: 0;
+  transition: opacity var(--speed);
+}
+
+/* the title line. closed: just the word, centered */
+.menu-box .box-title {
+  white-space: nowrap;
+  justify-content: center;
+  margin-bottom: 0;
+  color: var(--fg);
+  transition: margin-bottom var(--speed), color var(--speed);
+}
+
+/* the "┌─ " on the left and the "─────┐" fill on the right are squeezed to
+   nothing while closed, which is what lets the word sit in the middle */
+.menu-box .box-title::before {
+  width: 0;
+  overflow: hidden;
+  white-space: pre;
+  opacity: 0;
+  transition: width var(--speed), opacity var(--speed);
+}
+
+.menu-box .box-title::after {
+  flex-grow: 0;
+  margin-left: 0;
+  opacity: 0;
+  transition: flex-grow var(--speed), margin-left var(--speed), opacity var(--speed);
+}
+
+/* the word itself: huge while closed */
+.big-link {
+  font-size: var(--big);
+  line-height: 1.05;
+  text-decoration: none;
+  transition: font-size var(--speed);
+}
+
+.big-link:focus-visible {
+  outline: 1px dashed var(--accent);
+}
+
+.big-link:hover {
+  background: none;                /* links normally fill in on hover; not these */
+}
+
+/* the description: zero height while closed */
+.menu-desc {
+  margin: 0;
+  max-height: 0;
+  overflow: hidden;
+  opacity: 0;
+  transition: max-height var(--speed), opacity var(--speed);
+}
+
+/* ---- OPEN: hovered with the mouse, or reached with the keyboard ---- */
+.menu-item:is(:hover, :focus-within) .menu-box {
+  padding-bottom: 1.5em;
+  background-size: 1px calc(100% - 1.5em), 1px calc(100% - 1.5em);
+}
+
+.menu-item:is(:hover, :focus-within) .menu-box::before,
+.menu-item:is(:hover, :focus-within) .menu-box::after {
+  opacity: 1;
+}
+
+.menu-item:is(:hover, :focus-within) .box-title {
+  margin-bottom: 1em;
+  color: var(--accent);
+}
+
+.menu-item:is(:hover, :focus-within) .box-title::before {
+  width: 3ch;                      /* room for "┌─ " */
+  opacity: 1;
+}
+
+.menu-item:is(:hover, :focus-within) .box-title::after {
+  flex-grow: 1;
+  margin-left: 1ch;
+  opacity: 1;
+}
+
+.menu-item:is(:hover, :focus-within) .big-link {
+  font-size: var(--text-size);     /* shrink to ordinary title size */
+}
+
+.menu-item:is(:hover, :focus-within) .menu-desc {
+  max-height: 3.5em;
+  opacity: 1;
+}
+
+/* each box takes the accent color of its word: the menu items carry the
+   theme classes from section 4 (green, red, blue) */
+
+
+/* ==========================================================================
+   9. PHOTOS
+   An image inside a box, with a label in each corner of the frame.
+   ========================================================================== */
+
+.photo {
+  margin: 0 0 2em;                 /* <figure> has odd default margins; reset them */
+  display: grid;
+  grid-template-columns: 1fr 1fr;  /* two equal columns */
+  gap: 0.5em 2ch;
+  font-size: 0.9rem;
+  color: var(--dim);
+}
+
+.photo img {
+  width: 100%;
+}
+
+/* the picture (or the link around it) spans both columns, between the labels */
+.photo > img,
+.photo > a {
+  grid-column: 1 / -1;
+  order: 2;
+}
+
+/* a long description under the picture, across the full width */
+.photo .caption {
+  grid-column: 1 / -1;
+  order: 3;
+}
+
+.photo .top-left,  .photo .top-right    { order: 1; }
+.photo .bottom-left, .photo .bottom-right { order: 3; }
+.photo .top-right, .photo .bottom-right { text-align: right; }
+
+/* a grid of thumbnails for the photo gallery page */
+.gallery {
+  display: grid;
+  /* "as many columns as fit, each at least 24ch wide" */
+  grid-template-columns: repeat(auto-fill, minmax(24ch, 1fr));
+  gap: 2ch;
+}
+
+.gallery a {
+  display: block;
+  text-decoration: none;
+}
+
+.gallery img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;               /* crop to fill, instead of squashing */
+  border: 1px solid var(--dim);
+}
+
+.gallery a:hover img {
+  border-color: var(--accent);
+}
+
+
+/* ==========================================================================
+   11. RESUME
+   One entry = what you did on the left, when on the right:
+
+       <article class="item">
+         <div> <div class="role">..</div> <div class="org">..</div> <ul>..</ul> </div>
+         <div class="when">2019-2023</div>
+       </article>
+   ========================================================================== */
+
+.item {
+  display: grid;
+  grid-template-columns: 1fr auto;  /* left takes what is left, right fits its text */
+  gap: 0 2ch;
+  padding: 0.5em 0 0.75em;
+}
+
+.role, .school { font-weight: bold; }
+.org  { color: var(--dim); }
+
+.when {
+  color: var(--dim);
+  white-space: nowrap;              /* never break a date across two lines */
+}
+
+/* skills: a list that flows into as many columns as fit (each 28ch wide) */
+.skills {
+  columns: 28ch auto;
+  column-gap: 2ch;
+}
+
+.skills li {
+  break-inside: avoid;              /* do not split one item across columns */
+}
+
+
+/* ==========================================================================
+   12. WRITING
+   <details> is a built-in "click to open" element (no JavaScript needed).
+   The <summary> is the part that is always visible. We dress it up as a box.
+   ========================================================================== */
+
+summary {
+  cursor: pointer;
+  list-style: none;                 /* hide the default little triangle */
+}
+
+summary::-webkit-details-marker {   /* ...and the same, for Safari */
+  display: none;
+}
+
+/* the corner shows whether the box is closed [+] or open [-] */
+details > summary.box-title::before { content: "┌[+] "; }
+details[open] > summary.box-title::before { content: "┌[-] "; }
+
+/* long titles are allowed to wrap onto a second line on small screens */
+summary.box-title {
+  white-space: normal;
+}
+
+/* a closed box is just the title line sitting on the bottom line */
+details:not([open]) > summary.box-title {
+  margin-bottom: 0;
+}
+
+/* a block of reading text: not too wide, easy on the eyes */
+.prose {
+  max-width: 75ch;
+  padding-bottom: 1em;
+}
+
+
+/* ==========================================================================
+   13. THE HOME PAGE: THE SHIFTING TITLE AND THE LINKS
+   the home page is like the main page of fractal.fish: black, with the name in the upper corner and the
+   links in the lower corner. assets/scripts/title.js draws every letter of "qu.in.net" as a little picture
+   (an svg) and keeps changing its font. this is the CSS that goes with it. the new ideas here:
+   position (placing one thing exactly where you want it), transition (gliding instead of jumping),
+   filter (a picture effect) and mix-blend-mode (how a thing mixes with what is behind it).
+   ========================================================================== */
+
+/* the name and the links are pinned to the window with "position: fixed". the name sits 14px from the top and
+   20px from the left, the same place the f.f sits on fractal.fish. the links sit the same distance from the
+   bottom. */
+.home .top {
+  position: fixed;
+  top: 14px;
+  left: 20px;
+  right: 20px;
+}
+
+.home .bottom {
+  position: fixed;
+  bottom: 14px;
+  left: 20px;
+  right: 20px;
+  display: flex;
+  flex-wrap: wrap;                 /* a very narrow screen puts the second link on a new line */
+  gap: 0 28px;
+}
+
+/* the lava lamp (section 14) is white, and so are the letters, so where they cross the letters would vanish.
+   "difference" makes the letters the opposite of what is behind them: white on black, black on white. */
+.home .top,
+.home .bottom {
+  mix-blend-mode: difference;
+}
+
+/* the name: large. it is a heading (h1), so first undo what section 3 does to headings. */
+.home .top h1 {
+  margin: 0;
+  font-size: clamp(64px, 17vw, 150px);  /* 17% of the window width, but never under 64px or over 150px */
+  line-height: 1;
+  color: var(--fg);
+}
+
+/* the links: small. their size is the height of their letters (see ".ink svg" below) */
+.home .bottom a {
+  font-size: 14px;
+  padding: 10px 0;                 /* invisible: only makes the link easier to point at */
+}
+
+
+/* the whole word. "filter" runs the ink filter from index.html over it: a blurred copy bridges the letters that
+   touch, and the sharp letters are laid back on top. */
+#title-word {
+  filter: url(#title-ink);
+  white-space: nowrap;             /* never break the word onto two lines */
+}
+
+/* until title.js has drawn the letters, hide the plain title so it does not flash. ("js" is the name the
+   line in the <head> of index.html gave to the page.) if something goes wrong, show it after 3 seconds anyway. */
+.js #title-word:not(.ready) {
+  visibility: hidden;
+  animation: title-show-anyway 0s 3s forwards;
+}
+
+@keyframes title-show-anyway {
+  to { visibility: visible; }
+}
+
+/* one letter. its box is 0.7em tall, the height of a capital letter, so its bottom edge is exactly the line
+   the letters stand on. title.js sets its width (and --gap, --glide) from the drawing. */
+.title-letter {
+  position: relative;              /* the picture is placed relative to this box */
+  display: inline-block;
+  height: 0.7em;
+  margin-right: var(--gap);
+  transition: width var(--glide);  /* when the width changes, glide to the new one: the neighbours slide */
+}
+
+/* the dots are small and the letters beside them overlap, so a dot gets a little room on both sides.
+   ([data-char="."] means "the letter whose character is a dot": title.js writes the character of each
+   letter into the page.) */
+.title-letter[data-char="."] {
+  margin-inline: 0.07em;
+}
+
+/* the picture itself. it is as wide as the drawing and stands on the line, reaching up (for tall letters)
+   and down (for the tail of a q) beyond the little box. */
+.title-letter svg {
+  position: absolute;
+  left: 0;
+  bottom: calc(var(--below) * -1);
+  height: calc(var(--above) + var(--below));
+  overflow: visible;
+  fill: currentColor;
+}
+
+
+/* WET INK WORDS: any element with class="ink" (ink.js turns its text into a row of letter pictures, in NBI
+   capitals). this is the same look as the ENTER button on fractal.fish, and the same code (ink.js is a copy of
+   the one there). put the class on any link and set a font-size. the letters sit close together, and ink.js gives
+   each word its own filter that bridges close letters and spreads the ink when the mouse is over the word. */
+.ink {
+  display: inline-block;
+  line-height: 1;
+  color: var(--fg);
+  text-decoration: none;
+}
+
+/* other links fill with the accent color when the mouse is over them (section 4). ink words spread instead. */
+.ink:is(:hover, :focus-visible) {
+  background: none;
+  color: var(--fg);
+}
+
+/* hidden until ink.js has drawn the letters, so the plain text never flashes. (if something goes wrong,
+   show it after 3 seconds anyway, so the links are never lost.) */
+.js .ink:not(.ink-ready) {
+  visibility: hidden;
+  animation: ink-show-anyway 0s 3s forwards;
+}
+
+@keyframes ink-show-anyway {
+  to { visibility: visible; }
+}
+
+.ink-word {
+  display: flex;                   /* letters side by side... */
+  align-items: flex-end;           /* ...on one line */
+}
+
+.ink-word span {
+  display: block;
+  margin-right: var(--space, 0.02em);   /* ink.js changes --space smoothly: small at rest, wider when the mouse is over the word */
+}
+
+.ink-word span:last-child {
+  margin-right: 0;
+}
+
+.ink-word .gap {
+  width: 0.335em;                  /* a space between two words */
+}
+
+.ink svg {
+  display: block;
+  height: 1em;
+  fill: currentColor;
+  overflow: visible;
+}
+
+.ink:focus-visible {
+  outline: 1px dashed var(--fg);
+  outline-offset: 2px;
+}
+
+/* the whole word. "filter" runs the ink filter from index.html over it: every letter blurs a little, then
+   the blur is sharpened again, which melts letters that touch into each other. */
+#title-word {
+  filter: url(#title-ink);
+  white-space: nowrap;             /* never break the word onto two lines */
+}
+
+/* until title.js has drawn the letters, hide the plain title so it does not flash. ("js" is the name the
+   line in the <head> of index.html gave to the page.) if something goes wrong, show it after 3 seconds anyway. */
+.js #title-word:not(.ready) {
+  visibility: hidden;
+  animation: title-show-anyway 0s 3s forwards;
+}
+
+@keyframes title-show-anyway {
+  to { visibility: visible; }
+}
+
+/* one letter. its box is 0.7em tall, the height of a capital letter, so its bottom edge is exactly the line
+   the letters stand on. title.js sets its width (and --gap, --glide) from the drawing. */
+.title-letter {
+  position: relative;              /* the picture is placed relative to this box */
+  display: inline-block;
+  height: 0.7em;
+  margin-right: var(--gap);
+  transition: width var(--glide);  /* when the width changes, glide to the new one: the neighbours slide */
+}
+
+/* the dots are small, so the blur would swallow them where the letters beside them overlap. so a dot gets a
+   little room on both sides, and a thicker outline. ([data-char="."] means "the letter whose character is a dot":
+   title.js writes the character of each letter into the page.) */
+.title-letter[data-char="."] {
+  margin-inline: 0.07em;
+}
+
+.title-letter[data-char="."] svg {
+  stroke-width: 60;
+}
+
+/* the picture itself. it is as wide as the drawing and stands on the line, reaching up (for tall letters)
+   and down (for the tail of a q) beyond the little box. */
+.title-letter svg {
+  position: absolute;
+  left: 0;
+  bottom: calc(var(--below) * -1);
+  height: calc(var(--above) + var(--below));
+  overflow: visible;
+  fill: currentColor;
+  stroke: currentColor;            /* a thin outline, so the hairlines of fancy fonts survive the blur */
+  stroke-width: 20;                /* (20 of the drawing's 1000 units per em) */
+  stroke-linejoin: round;
+}
+
+
+/* ==========================================================================
+   14. THE LAVA LAMP (home page)
+   assets/scripts/lava.js draws the glob on a <canvas>: its outline as smooth vector curves, filled in white. the
+   canvas has one pixel for every real pixel of the screen, so the edge is razor sharp. here the canvas is just
+   stretched over the whole window, behind everything.
+   ========================================================================== */
+
+/* the glob reacts to the mouse (lava.js listens for it), so on a touch screen the page must not scroll or select text
+   when you drag */
+.home {
+  touch-action: none;
+  user-select: none;
+}
+
+#lava {
+  position: fixed;
+  inset: 0;                        /* top, right, bottom and left all 0: cover the whole window */
+  width: 100%;                     /* the canvas is tiny, so say how big to show it */
+  height: 100%;
+  z-index: -1;                     /* behind everything else */
+  pointer-events: none;            /* the mouse passes straight through it */
+}
+
+
+/* ==========================================================================
+   10. SMALL SCREENS
+   A media query is an "if": the rules inside only apply when the screen is
+   narrower than about 45em (720px). Phones get slightly smaller text and tighter boxes.
+   ========================================================================== */
+
+@media (max-width: 45em) {
+  :root {
+    --text-size: 1rem;
+  }
+
+  .page {
+    padding-top: 2.5em;
+  }
+
+  .box > :not(.box-title) {
+    padding-inline: 1ch;
+  }
+
+  .corner.bl,
+  .corner.br {
+    display: none;                 /* too crowded at the bottom of a phone */
+  }
+
+  /* resume: stack the date under the entry instead of squeezing beside it */
+  .item {
+    grid-template-columns: 1fr;
+  }
+
+  .when {
+    order: -1;                     /* ...or above it: -1 means "first" */
+  }
+}
+
+/* people who ask their computer for less motion get none */
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    transition: none !important;
+  }
+}

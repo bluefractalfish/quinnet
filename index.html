@@ -1,23 +1,65 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>quinnet</title>
-  <link rel="stylesheet" href="css/font.css">
-  <link rel="stylesheet" href="css/style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>qu.in.net</title>
+  <link rel="stylesheet" href="css/fonts.css">
+  <link rel="stylesheet" href="css/ascii.css">
+  <!-- this one line tells the css that javascript is running, so it can hide the plain title for the
+       split second before title.js replaces it. (if javascript is off, the plain title just stays.) -->
+  <script>document.documentElement.className = "js"</script>
 </head>
-<body>
-  <header class="head">
-    <div class = "logo">
-    qu.in.net/
-    </div>
-      <a href="resume/"><l>resume</l></a>
-      <a href="https://fractal.fish"><l>fractal.fish</l></a>
+
+<!-- class="orange" on <body> makes orange the accent color of this page (the color links fill with when
+     you hover). class="home" is for the css that is only for this page, see section 13 of css/ascii.css. -->
+<body class="orange home">
+
+  <!-- the lava lamp: a white blob behind everything, sitting over the name. lava.js draws its outline, as smooth vector
+       curves, onto this canvas (which has one pixel for every real pixel of the screen, so the edge is razor sharp), and the
+       css (section 14) stretches the canvas over the whole window. data-over says which element the blob sits over: the
+       title. (data-scale would make it bigger or smaller: see the top of lava.js.) -->
+  <canvas id="lava" aria-hidden="true" data-over="title-word"></canvas>
+
+  <!-- like the main page of fractal.fish: black, nothing else, and the name in the upper corner. -->
+  <header class="top">
+    <!-- the name. title.js swaps the plain text for drawn letters that keep changing font, so
+         aria-label gives screen readers the real words. -->
+    <h1 aria-label="qu.in.net"><span id="title-word">qu.in.net</span></h1>
   </header>
-  <header class="page">    
-    welcome to my super nifty website full of so many wonders
-  </header>
+
+  <!-- the links, at the bottom. class="ink" makes ink.js draw each word as sticky "wet ink" letters, the same as the
+       ENTER button on fractal.fish: the letters bridge into each other a little, and spread apart when the mouse
+       is over the word. the size of each word is its font-size in css/ascii.css. -->
+  <nav class="bottom">
+    <a class="ink" href="resume/index.html">resume/</a>
+    <a class="ink" href="https://fractal.fish/">fractal.fish/</a>
+  </nav>
+
+  <!-- an invisible filter that makes the letters of the title look like wet ink (title.js sets the blur
+       size). step by step:
+         1. blur the word (feGaussianBlur). every letter spreads into a soft cloud, and where two
+            letters touch, their clouds overlap and add up.
+         2. sharpen the cloud back into a solid shape (feColorMatrix). the last row, "0 0 0 30 -15",
+            means: the new solidity is 30 times the old one, minus 15. so anything with less than
+            half cloud turns see-through, and anything with more turns solid, with a steep jump in
+            between so the edge is crisp. wherever two clouds overlapped, that leaves a solid bridge with
+            a curved edge, like ink bleeding together. the other rows (the 1s) keep the color of the letters.
+         3. lay the original, sharp letters back on top (feMerge). the letters themselves stay perfectly
+            crisp, and only the joins between them are new. -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <filter id="title-ink" color-interpolation-filters="sRGB" x="-10%" y="-60%" width="120%" height="220%">
+      <feGaussianBlur id="title-blur" in="SourceGraphic" stdDeviation="0.5"/>
+      <feColorMatrix type="matrix" values="1 0 0 0 0   0 1 0 0 0   0 0 1 0 0   0 0 0 30 -15" result="bridges"/>
+      <feMerge>
+        <feMergeNode in="bridges"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </svg>
+
+  <script src="assets/scripts/ink.js"></script>
+  <script src="assets/scripts/title.js"></script>
+  <script src="assets/scripts/lava.js"></script>
 </body>
 </html>
-

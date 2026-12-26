@@ -1,0 +1,32 @@
+/* ==========================================================================
+   fonts.css : teaches the browser where our two fonts live.
+
+   A font file is just a file. @font-face gives it a NAME that the rest of
+   our CSS can use, e.g.  font-family: "agave";
+
+   Two fonts, two jobs:
+     agave : body text, everything. a monospace "nerd font" (every letter is
+             exactly the same width, which is what makes ascii art line up)
+     NBI   : display text, big words and headings (NB International)
+   ========================================================================== */
+
+@font-face {
+  font-family: "agave";
+  src: url("agave_nerd/AgaveNerdFontMono-Regular.woff") format("woff");
+  font-weight: normal;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: "agave";
+  src: url("agave_nerd/AgaveNerdFontMono-Bold.woff") format("woff");
+  font-weight: bold;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: "NBI";
+  src: url("NBI/NBInternational-Reg.woff") format("woff");
+  font-weight: normal;
+  font-style: normal;
+}
